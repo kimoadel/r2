@@ -1,0 +1,187 @@
+<!--
+Copyright (C) 2023-2025 anonymous
+
+This file is part of PSFree.
+
+PSFree is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as
+published by the Free Software Foundation, either version 3 of the
+License, or (at your option) any later version.
+
+PSFree is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Affero General Public License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+-->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Kimo - Page Online</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: linear-gradient(to bottom right, #063FAB, #01258A);
+      background-color: #01258A;
+      background-image: url('icon0.jpg');
+      background-size: 100% 100%;
+      background-repeat: no-repeat;
+      background-position: center center;
+      color: white;
+      font-family: Arial, sans-serif;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    @font-face {
+      font-family: 'logging';
+      src: url('fonts/LiberationMono-Regular.ttf');
+    }
+
+    .card {
+      display: none;
+    }
+
+    /* Minimal status text above the logo; no panel or background. */
+    .page-status {
+      position: fixed;
+      top: 15.5%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(92vw, 620px);
+      text-align: center;
+      z-index: 5;
+      pointer-events: none;
+      font-family: Arial, sans-serif;
+    }
+
+    .type-line {
+      min-height: 1.5em;
+      color: #ffffff;
+      font-size: clamp(20px, 3.1vw, 34px);
+      font-weight: 900;
+      letter-spacing: 1.8px;
+      -webkit-text-stroke: 1.15px #001b46;
+      text-shadow:
+        0 0 2px #ffffff,
+        0 0 5px #ffffff,
+        0 0 10px #00f7ff,
+        0 0 18px #00d9ff,
+        0 0 30px rgba(0, 170, 255, 1),
+        0 0 42px rgba(0, 110, 255, .95),
+        2px 3px 5px rgba(0, 0, 0, 1);
+      white-space: nowrap;
+    }
+
+    .type-line::after {
+      content: "▌";
+      margin-left: 3px;
+      animation: cursorBlink .8s steps(2, start) infinite;
+    }
+
+    .online-line {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 9px;
+      color: #ffffff;
+      font-size: clamp(12px, 1.8vw, 15px);
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-shadow: 0 0 3px #003b24, 0 0 9px #00ff9d,
+                   0 0 16px rgba(0, 255, 145, .95);
+    }
+
+    .online-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #36ff9b;
+      box-shadow: 0 0 8px #36ff9b, 0 0 15px #36ff9b;
+      animation: onlinePulse 1.4s ease-in-out infinite;
+    }
+
+    @keyframes cursorBlink {
+      to { opacity: 0; }
+    }
+
+    @keyframes onlinePulse {
+      50% { opacity: .45; }
+    }
+
+    @media (max-width: 600px) {
+      .page-status { top: 15%; }
+      .type-line { letter-spacing: 1px; }
+    }
+  </style>
+</head>
+<body>
+  <script>
+    if (window.applicationCache.status === 0) {
+      window.location.replace("cache.html");
+    }
+  </script>
+
+  <div class="page-status" aria-live="polite">
+    <div class="type-line" id="type-line">PAGE IS RUNNING...</div>
+    <div class="online-line"><span class="online-dot" aria-hidden="true"></span><span>PAGE ONLINE</span></div>
+  </div>
+
+  <!-- Kept hidden in the DOM for the existing site's internal logger. -->
+  <div class="card" aria-hidden="true">
+    <h1>kimo for Firmware 9.00</h1>
+    <pre id="console"></pre>
+  </div>
+
+  <script>
+    (() => {
+      const output = document.getElementById('type-line');
+      const messages = [
+        'PAGE IS RUNNING...',
+        'WELCOME TO KIMO',
+        'KIMO GAMING PAGE'
+      ];
+      let messageIndex = 0;
+      let charIndex = 0;
+      let deleting = false;
+
+      function typeNext() {
+        const message = messages[messageIndex];
+        output.textContent = message.slice(0, charIndex);
+
+        if (!deleting && charIndex < message.length) {
+          charIndex++;
+          setTimeout(typeNext, 85);
+        } else if (!deleting) {
+          deleting = true;
+          setTimeout(typeNext, 1350);
+        } else if (charIndex > 0) {
+          charIndex--;
+          setTimeout(typeNext, 38);
+        } else {
+          deleting = false;
+          messageIndex = (messageIndex + 1) % messages.length;
+          setTimeout(typeNext, 250);
+        }
+      }
+
+      typeNext();
+    })();
+  </script>
+
+  <script src="payload.js"></script>
+  <script type="module" src="./alert.mjs"></script>
+</body>
+</html>
